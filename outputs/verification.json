@@ -1,0 +1,10 @@
+[
+  {
+    "command": "python main.py --completed",
+    "exit_code": 0
+  },
+  {
+    "command": "python check.py",
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,18 @@
+COMMAND: python check.py
+PASS valid_regions success
+PASS valid_probabilities success
+PASS transposed_region ValueError
+PASS nan_probability ValueError
+PASS probability_out_of_range ValueError
+PASS probability_not_normalized ValueError
+PASS missing_panel ValueError
+PASS wrong_feature_count ValueError
+PASS empty_samples ValueError
+PASS binary_column_2_fault IndexError
+PASS degenerate_plane ValueError
+PASS wrong_binary_class_order ValueError
+PASS plane_geometry_including_zero_w4 success
+PASS grid_pointwise_model_crosscheck success
+SUMMARY 14/14 passed
+
+EXIT_CODE=0

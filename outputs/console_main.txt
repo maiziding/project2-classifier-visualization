@@ -1,0 +1,21 @@
+COMMAND: python main.py --completed
+2026-12-07 13:02:21,511 INFO START environment={"numpy": "2.4.6", "matplotlib": "3.11.0", "scikit-learn": "1.9.0"}
+2026-12-07 13:02:21,635 INFO METRIC logistic correct=41/45 accuracy=0.911111 macro_f1=0.910714 log_loss=0.225573
+2026-12-07 13:02:21,635 WARNING MISCLASSIFIED {"model": "logistic", "sample_index_0based": 133, "petal_length_cm": 5.1, "petal_width_cm": 1.5, "true_species": "virginica", "predicted_species": "versicolor", "p_setosa": 0.0044459513975543714, "p_versicolor": 0.6201477651717234, "p_virginica": 0.37540628343072213, "top_two_margin": 0.2447414817410013}
+2026-12-07 13:02:21,636 WARNING MISCLASSIFIED {"model": "logistic", "sample_index_0based": 134, "petal_length_cm": 5.6, "petal_width_cm": 1.4, "true_species": "virginica", "predicted_species": "versicolor", "p_setosa": 0.0025334722965005456, "p_versicolor": 0.595900522252522, "p_virginica": 0.4015660054509774, "top_two_margin": 0.19433451680154457}
+2026-12-07 13:02:21,636 WARNING MISCLASSIFIED {"model": "logistic", "sample_index_0based": 77, "petal_length_cm": 5.0, "petal_width_cm": 1.7, "true_species": "versicolor", "predicted_species": "virginica", "p_setosa": 0.0024650120289033614, "p_versicolor": 0.4501745271933247, "p_virginica": 0.547360460777772, "top_two_margin": 0.09718593358444733}
+2026-12-07 13:02:21,636 WARNING MISCLASSIFIED {"model": "logistic", "sample_index_0based": 106, "petal_length_cm": 4.5, "petal_width_cm": 1.7, "true_species": "virginica", "predicted_species": "versicolor", "p_setosa": 0.006517145609597727, "p_versicolor": 0.5734038344281608, "p_virginica": 0.42007901996224145, "top_two_margin": 0.15332481446591933}
+2026-12-07 13:02:22,369 INFO SAVED logistic_regions.png
+2026-12-07 13:02:23,628 INFO SAVED logistic_probabilities.png
+2026-12-07 13:02:23,997 INFO METRIC forest correct=43/45 accuracy=0.955556 macro_f1=0.955556 log_loss=0.101562
+2026-12-07 13:02:23,997 WARNING MISCLASSIFIED {"model": "forest", "sample_index_0based": 77, "petal_length_cm": 5.0, "petal_width_cm": 1.7, "true_species": "versicolor", "predicted_species": "virginica", "p_setosa": 0.0, "p_versicolor": 0.44, "p_virginica": 0.56, "top_two_margin": 0.12000000000000005}
+2026-12-07 13:02:23,998 WARNING MISCLASSIFIED {"model": "forest", "sample_index_0based": 106, "petal_length_cm": 4.5, "petal_width_cm": 1.7, "true_species": "virginica", "predicted_species": "versicolor", "p_setosa": 0.0, "p_versicolor": 0.8207142857142854, "p_virginica": 0.1792857142857143, "top_two_margin": 0.6414285714285711}
+2026-12-07 13:02:24,567 INFO SAVED forest_regions.png
+2026-12-07 13:02:25,850 INFO SAVED forest_probabilities.png
+2026-12-07 13:02:25,872 INFO GEOMETRY {"fit_n": 100, "evaluation": "fitted geometry only; no held-out test", "feature_order": ["sepal width", "petal length", "petal width"], "classes": [1, 2], "coef": [-0.6068884868232131, 2.7949621561598503, 2.4374146967582324], "intercept": -15.980358188671893, "plane_max_score_residual": 3.552713678800501e-15, "plane_max_probability_error": 8.881784197001252e-16, "slice_widths_cm": [2.49, 2.9, 3.210000000000001], "fixed_probe_petal_length_cm": 5.0, "fixed_probe_petal_width_cm": 1.6, "slice_probe_probabilities": [0.5946359397404839, 0.533534455645281, 0.48655425857078155]}
+2026-12-07 13:02:26,983 INFO SAVED boundary_3d.png
+2026-12-07 13:02:27,854 INFO SAVED probability_3d.png
+2026-12-07 13:02:29,422 INFO SAVED extension_slices.png
+2026-12-07 13:02:29,428 INFO COMPLETE figures=7 unfinished=0
+
+EXIT_CODE=0
