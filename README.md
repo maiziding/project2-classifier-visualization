@@ -68,4 +68,4 @@ Iris 数据由 scikit-learn 自带，无需另外下载。图片和日志会保�
 
 本次检查结果为 `14/14 passed`。日志中的 `WARNING MISCLASSIFIED` 表示模型预测错误；异常输入测试出现预期的 `ValueError` 或 `IndexError` 时，也会记为通过。
 
-具体案例、处理办法和验证结果见 [测试记录](TESTING.md)。
+具体案例、处理办法和验证结果见 [测试记录](TESTING.md)。[PowerShell 原始截图](outputs/my_run_01/screenshots/README.md)可与对应日志一起查看。

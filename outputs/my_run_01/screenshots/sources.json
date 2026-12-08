@@ -1,0 +1,46 @@
+[
+  {
+    "file": "01_full_run.png",
+    "original_filename": "01_完整运行日志.png",
+    "description": "完整运行日志",
+    "sha256": "df9f7e30e389bdd2a291e373e9ababe1c0010b131245d24a6b4db1ddd2a8e1c7",
+    "git_blob_sha": "ec2b444dd839e4decedd00b8de8a3bfb3e8e888e",
+    "source_log": "outputs/my_run_01/run.log",
+    "source_log_sha256": "809f7de63ac0b3e8fc326764d674832556eea6b0b2ae2ddf5957bb447b1e7307",
+    "capture_timestamp": null,
+    "unmodified_image_bytes": true
+  },
+  {
+    "file": "02_nan_input.png",
+    "original_filename": "02_NaN异常输入测试.png",
+    "description": "NaN异常输入测试",
+    "sha256": "c7d5e886f74aaed7e98e0f6adddb37b244d31de436c06009e8fa49da3317ff82",
+    "git_blob_sha": "b1d4864dedba92e283c38be8cd117322b98d4ebd",
+    "source_log": "outputs/my_run_01/checks.jsonl",
+    "source_log_sha256": "a239206dd19670fc1ce0ef247bfdff44a5f39dac0ba916508aff6d5c6147af4b",
+    "capture_timestamp": null,
+    "unmodified_image_bytes": true
+  },
+  {
+    "file": "03_scaling_comparison.png",
+    "original_filename": "03_漏标准化故障对照.png",
+    "description": "漏标准化故障对照",
+    "sha256": "39d07fdccd24fd7178ec3fc2e422112440965c1f4b7572a0d9c9761e488b40ed",
+    "git_blob_sha": "11eb96528f743f21711a271c88e6efa48c08d486",
+    "source_log": "outputs/my_run_01/fault_injection.json",
+    "source_log_sha256": "c80df0f666c0aa2ca8b1248ac687f3877dee17f020ac484f7f385e4bb212f84e",
+    "capture_timestamp": null,
+    "unmodified_image_bytes": true
+  },
+  {
+    "file": "04_check_summary.png",
+    "original_filename": "04_十四项检查汇总.png",
+    "description": "14项检查汇总",
+    "sha256": "1d724799f393d47013f02f55404ad980af42e2eaac6921e0c0ec728c1bd19b3f",
+    "git_blob_sha": "bb1861975d4a43e70b41ea1e951dfb95ec0bb0b1",
+    "source_log": "outputs/my_run_01/checks.jsonl",
+    "source_log_sha256": "a239206dd19670fc1ce0ef247bfdff44a5f39dac0ba916508aff6d5c6147af4b",
+    "capture_timestamp": null,
+    "unmodified_image_bytes": true
+  }
+]

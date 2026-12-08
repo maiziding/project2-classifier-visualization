@@ -70,6 +70,42 @@ python check.py --out outputs/my_run_01
 
 另一个过程问题是逐段粘贴命令后，前面的异常没有阻止后续单独输入的“上传成功”文字。后续命令改为一个执行块，只有 push 退出码为 0 才显示成功，并另外读取远端提交进行核对。
 
+## 终端原始截图
+
+以下截图是在PowerShell中查看已保存的日志时采集的，命令与输出均保留。图片未裁剪或重新排版；原始文件及校验值见[截图目录](outputs/my_run_01/screenshots/README.md)。
+
+### 1. 完整运行日志
+
+查看实际运行时间、两个模型的指标、真实误分类与程序完成记录。
+
+![完整运行日志](outputs/my_run_01/screenshots/01_full_run.png)
+
+对应原始记录：[run.log](outputs/my_run_01/run.log)。
+
+### 2. NaN异常输入测试
+
+查看预期与实际异常、通过状态、错误消息和处理办法。这是主动构造的异常输入测试。
+
+![NaN异常输入测试](outputs/my_run_01/screenshots/02_nan_input.png)
+
+对应原始记录：[checks.jsonl](outputs/my_run_01/checks.jsonl)。
+
+### 3. 漏标准化故障对照
+
+同一模型、同一组45个验证样本，故意省略标准化时15个正确，恢复后41个正确，32个预测改变。这是受控对照。
+
+![漏标准化故障对照](outputs/my_run_01/screenshots/03_scaling_comparison.png)
+
+对应原始记录：[fault_injection.json](outputs/my_run_01/fault_injection.json)。
+
+### 4. 14项检查汇总
+
+从已有检查日志读取预期、实际和通过状态；14项均通过，没有重新执行测试。
+
+![14项检查汇总](outputs/my_run_01/screenshots/04_check_summary.png)
+
+对应原始记录：[checks.jsonl](outputs/my_run_01/checks.jsonl)。
+
 ## 仍有的局限
 
 14 项检查不是全部可能输入的穷尽测试，也不能代替图片的人工检查。单次固定划分无法说明模型在所有数据上都更优；三维探针的一些组合可能偏离真实数据分布。加特征、参数选择和概率校准属于后续实验，目前没有将其写成已经解决的问题。
