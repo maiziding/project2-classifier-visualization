@@ -1,0 +1,29 @@
+{
+  "status": "success",
+  "started_utc": "2026-12-08T12:10:13.461665+00:00",
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "versions": {
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.0",
+    "scikit-learn": "1.9.0"
+  },
+  "argv": [
+    "main.py",
+    "--completed",
+    "--out",
+    "outputs/code_review_20261208"
+  ],
+  "seed": 42,
+  "source_sha256": {
+    "main.py": "a3e133d72274b16c3c15d628e38bba12ae1e57f8b4144cad16aa7776e8158d91",
+    "tasks.py": "55fee44386a6b507cc8dbf6eaab4f83631cdfdb9d2d042082e4efde7624eb31b",
+    "check.py": "fa3705e05d7e43a5a9c998dd03c6a3bd3476c90b6ef0b469efd4000db5e62622",
+    "requirements.txt": "f32ad60d2d4a2e72979c535641ac42b1b54c08063ce42534c54a2475d1cf5135"
+  },
+  "provided_data_sha256": {
+    "learning_history.csv": "cc151998da235bf9f430c81bfad79639da05d923c960676a9f39d339b06b472e",
+    "learning_states.npz": "a5d8d0a40c8813261aa8509e0365a679187e42b755329d8d0b9e859a0b4216ae"
+  },
+  "finished_utc": "2026-12-08T12:10:18.346469+00:00"
+}

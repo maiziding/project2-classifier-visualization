@@ -1,0 +1,40 @@
+{
+  "metrics_identical_to_my_run_01": true,
+  "figures_verified": 7,
+  "checks_passed": 25,
+  "cli_cases": [
+    {
+      "case": "optional_data_absent",
+      "command": [
+        "D:\\Anaconda\\python.exe",
+        "C:\\Users\\liaoj\\Documents\\Codex\\2026-12-07\\pdf-86-95\\work\\cli_robustness\\main.py",
+        "--completed",
+        "--out",
+        "C:\\Users\\liaoj\\Documents\\Codex\\2026-12-07\\pdf-86-95\\work\\cli_robustness\\no_data_output"
+      ],
+      "returncode": 0
+    },
+    {
+      "case": "missing_source_logged",
+      "command": [
+        "D:\\Anaconda\\python.exe",
+        "C:\\Users\\liaoj\\Documents\\Codex\\2026-12-07\\pdf-86-95\\work\\cli_robustness\\main.py",
+        "--completed",
+        "--out",
+        "C:\\Users\\liaoj\\Documents\\Codex\\2026-12-07\\pdf-86-95\\work\\cli_robustness\\missing_source_output"
+      ],
+      "returncode": 1
+    },
+    {
+      "case": "output_is_file",
+      "command": [
+        "D:\\Anaconda\\python.exe",
+        "C:\\Users\\liaoj\\Documents\\Codex\\2026-12-07\\pdf-86-95\\work\\cli_robustness\\main.py",
+        "--completed",
+        "--out",
+        "C:\\Users\\liaoj\\Documents\\Codex\\2026-12-07\\pdf-86-95\\work\\cli_robustness\\existing_file"
+      ],
+      "returncode": 1
+    }
+  ]
+}

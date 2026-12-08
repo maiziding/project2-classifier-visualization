@@ -1,4 +1,4 @@
-"""Plotting functions; fitting and evaluation belong to main.py."""
+"""绘图和输入校验；数据划分、模型训练与指标计算放在 main.py。"""
 import numpy as np
 from matplotlib.colors import ListedColormap, BoundaryNorm
 
@@ -10,25 +10,39 @@ LABELS = ['Sepal width (cm)', 'Petal length (cm)', 'Petal width (cm)']
 
 
 def finite(value, name):
-    a = np.asarray(value, dtype=float)
+    """在绘图前拒绝空值、非数值与非有限值，保留字段名方便定位。"""
+    try:
+        if np.iscomplexobj(value):
+            raise ValueError('complex values are not supported')
+        a = np.asarray(value, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f'{name}: expected real numeric values') from exc
     if not a.size or not np.isfinite(a).all():
         raise ValueError(f'{name}: expected nonempty finite numeric values')
     return a
 
 
 def grid_check(xx, yy):
+    """网格采用 meshgrid 的 xy 顺序：列沿 x，行沿 y。"""
     xx, yy = finite(xx, 'xx'), finite(yy, 'yy')
     if xx.ndim != 2 or min(xx.shape) < 2 or xx.shape != yy.shape:
         raise ValueError('xx/yy: expected matching 2D grids, each axis >= 2')
+    if not (np.array_equal(xx, np.broadcast_to(xx[0], xx.shape))
+            and np.array_equal(yy, np.broadcast_to(yy[:, :1], yy.shape))):
+        raise ValueError('xx/yy: expected rectangular xy meshgrid coordinates')
+    for axis in (xx[0], yy[:, 0]):
+        steps = np.diff(axis)
+        if not ((steps > 0).all() or (steps < 0).all()):
+            raise ValueError('xx/yy: coordinates must be strictly monotonic')
     return xx, yy
 
 
-def observations(X, y, dimensions):
+def observations(X, y, dimensions, classes=(0, 1, 2)):
     X, y = finite(X, 'X'), finite(y, 'y')
     if X.ndim != 2 or X.shape[1] != dimensions or y.shape != (len(X),):
         raise ValueError(f'X/y: expected (n,{dimensions}) and (n,)')
-    if not np.isin(y, [0, 1, 2]).all():
-        raise ValueError('y: species IDs must be 0, 1 or 2')
+    if not np.isin(y, classes).all():
+        raise ValueError(f'y: expected species IDs in {classes}')
     return X, y.astype(int)
 
 
@@ -74,16 +88,19 @@ def plot_probabilities(axes, xx, yy, probabilities, class_names):
 
 
 def binary_parameters(model):
+    """三维模型的列顺序固定为萼片宽、花瓣长、花瓣宽。"""
+    if not all(hasattr(model, name) for name in ('coef_', 'intercept_', 'classes_')):
+        raise ValueError('model: expected a fitted binary linear classifier')
     w, b = finite(model.coef_, 'coef'), finite(model.intercept_, 'intercept')
     if w.shape != (1, 3) or b.shape != (1,) or not np.array_equal(model.classes_, [1, 2]):
         raise ValueError('model: expected binary linear classifier, classes [1,2], 3 features')
     if np.max(np.abs(w)) < 1e-12:
-        raise ValueError('model: zero normal vector has no unique decision plane')
+        raise ValueError('model: normal vector is zero or too small for stable plotting')
     return w[0], float(b[0])
 
 
 def plane_points(model, X, resolution=35):
-    """Solve for the largest coefficient, avoiding division by a near-zero w4."""
+    """选择绝对值最大的系数作分母，避免固定用 w4 时遇到零分母。"""
     w, b = binary_parameters(model)
     X = finite(X, 'X')
     if X.ndim != 2 or X.shape[1] != 3:
@@ -96,7 +113,11 @@ def plane_points(model, X, resolution=35):
     a, c = np.meshgrid(*(np.linspace(lo[j], hi[j], resolution) for j in other))
     result = [None]*3
     result[other[0]], result[other[1]] = a, c
-    result[solve] = -(w[other[0]]*a + w[other[1]]*c + b)/w[solve]
+    try:
+        with np.errstate(over='raise', invalid='raise', divide='raise'):
+            result[solve] = -(w[other[0]]*a + w[other[1]]*c + b)/w[solve]
+    except FloatingPointError as exc:
+        raise ValueError('plane: numerical overflow; check coefficient and feature scales') from exc
     return result
 
 
@@ -110,7 +131,7 @@ def finish3d(ax, X):
 
 
 def plot_boundary_3d(ax, model, X, y):
-    X, y = observations(X, y, 3)
+    X, y = observations(X, y, 3, classes=(1, 2))
     ax.plot_surface(*plane_points(model, X), color='gray', alpha=.3, linewidth=0)
     flowers(ax, X, y)
     finish3d(ax, X)
@@ -119,7 +140,7 @@ def plot_boundary_3d(ax, model, X, y):
 
 
 def plot_probability_3d(ax, model, X, y):
-    X, y = observations(X, y, 3)
+    X, y = observations(X, y, 3, classes=(1, 2))
     binary_parameters(model)
     grids = np.meshgrid(*(np.linspace(X[:, j].min(), X[:, j].max(), n)
                           for j, n in enumerate([11, 15, 11])), indexing='ij')
@@ -137,15 +158,25 @@ def plot_probability_3d(ax, model, X, y):
 
 
 def plot_slices(axes, model, X):
-    """Task 4: remove 3D occlusion by fixing sepal width at three quantiles."""
+    """固定三个萼片宽度，减少三维视图中的遮挡。"""
     binary_parameters(model)
+    axes = np.asarray(axes, dtype=object).ravel()
+    if len(axes) != 3:
+        raise ValueError('axes: expected three slice panels')
+    X = finite(X, 'X')
+    if X.ndim != 2 or X.shape[1] != 3:
+        raise ValueError('X: expected (n,3)')
+    if (np.ptp(X[:, 1:], axis=0) == 0).any():
+        raise ValueError('X: slice features must span a nonzero range')
+    # 类别编号是 2，概率列却是 1；通过 classes_ 查找，避免混用。
+    k = int(np.flatnonzero(model.classes_ == 2)[0])
     xx, yy = np.meshgrid(np.linspace(X[:, 1].min(), X[:, 1].max(), 160),
                          np.linspace(X[:, 2].min(), X[:, 2].max(), 120))
     values = np.quantile(X[:, 0], [.1, .5, .9])
     for ax, width in zip(axes, values):
         probes = np.column_stack([np.full(xx.size, width), xx.ravel(), yy.ravel()])
-        k = int(np.flatnonzero(model.classes_ == 2)[0])
-        q = model.predict_proba(probes)[:, k].reshape(xx.shape)
+        p = probability_check(model.predict_proba(probes), (len(probes), 2))
+        q = p[:, k].reshape(xx.shape)
         im = ax.contourf(xx, yy, q, levels=np.linspace(0, 1, 21), cmap='viridis', vmin=0, vmax=1)
         if q.min() < .5 < q.max():
             ax.contour(xx, yy, q, levels=[.5], colors='white', linewidths=1.5)

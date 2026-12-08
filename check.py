@@ -1,4 +1,4 @@
-"""Measured negative-input tests and labelled fault-injection experiments."""
+"""校验正常路径、异常输入和数值关系，并保存故障对照。"""
 from pathlib import Path
 from types import SimpleNamespace
 import argparse
@@ -6,7 +6,7 @@ import json
 import traceback
 from datetime import datetime, timezone
 import os
-# Keep font cache writable in restricted or lab environments.
+# 与主程序共用可写字体缓存，测试不需要图形界面。
 os.environ.setdefault('MPLCONFIGDIR', str(Path(__file__).resolve().parent/'.cache'/'matplotlib'))
 
 import numpy as np
@@ -17,7 +17,7 @@ from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
-from tasks import plot_regions, plot_probabilities, plane_points, binary_parameters
+from tasks import plot_regions, plot_probabilities, plane_points, binary_parameters, plot_slices, plot_boundary_3d
 
 ROOT = Path(__file__).resolve().parent
 
@@ -28,6 +28,8 @@ def main():
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     rows = []
+    log_path = args.out/'checks.jsonl'
+    log_path.write_text('', encoding='utf-8')
 
     def case(name, action, expected=None, repair=''):
         row = {'timestamp_utc': datetime.now(timezone.utc).isoformat(), 'case': name,
@@ -41,6 +43,9 @@ def main():
             row.update(passed=expected is not None and isinstance(exc, expected),
                        observed=type(exc).__name__, message=str(exc), traceback=traceback.format_exc())
         rows.append(row)
+        # 每完成一项就写盘，后续检查意外中断时仍保留已经执行的证据。
+        with log_path.open('a', encoding='utf-8') as stream:
+            stream.write(json.dumps(row, ensure_ascii=False, allow_nan=False)+'\n')
         print(('PASS' if row['passed'] else 'FAIL'), name, row['observed'])
 
     iris = load_iris()
@@ -100,6 +105,55 @@ def main():
                         raise AssertionError(f'probe mapping incorrect at {(r,c)}')
         case('grid_pointwise_model_crosscheck', grid_roundtrip)
 
+
+        # 以下用例对应本次检查中发现的输入和资源管理问题。
+        infinite = p.copy()
+        infinite[0, 0, 0] = np.inf
+        case('infinite_probability', lambda: plot_probabilities(axes, xx, yy, infinite, iris.target_names), ValueError,
+             'trace nonfinite predictions before plotting')
+        case('non_numeric_probability', lambda: plot_probabilities(axes, xx, yy, ['invalid'], iris.target_names), ValueError,
+             'supply real numeric probabilities')
+        distorted = xx.copy()
+        distorted[1, 1] += .1
+        case('non_rectangular_grid', lambda: plot_regions(ax, distorted, yy, region, X, y), ValueError,
+             'build coordinates with meshgrid in xy order')
+        duplicated = xx.copy()
+        duplicated[:, 1] = duplicated[:, 0]
+        case('duplicate_grid_axis', lambda: plot_regions(ax, duplicated, yy, region, X, y), ValueError,
+             'use strictly monotonic coordinates')
+        invalid_labels = y3.copy()
+        invalid_labels[0] = 0
+        case('wrong_binary_labels', lambda: plot_boundary_3d(ax, binary, X3, invalid_labels), ValueError,
+             'filter to species 1 and 2 before binary visualization')
+        case('unfitted_binary_model', lambda: binary_parameters(LogisticRegression()), ValueError,
+             'fit the model before reading coefficients')
+        case('missing_slice_panel', lambda: plot_slices(axes[:2], binary, X3), ValueError,
+             'provide exactly three axes for the three quantiles')
+        invalid_features = X3.copy()
+        invalid_features[0, 0] = np.nan
+        case('nan_slice_features', lambda: plot_slices(axes, binary, invalid_features), ValueError,
+             'check finite feature values before calculating quantiles')
+        huge = SimpleNamespace(coef_=np.full((1, 3), 1e308), intercept_=np.zeros(1), classes_=np.array([1, 2]))
+        case('overflowing_plane', lambda: plane_points(huge, X3), ValueError,
+             'check coefficient and feature scales before drawing')
+
+        def figure_cleanup():
+            from main import figure_scope
+            before = plt.get_fignums()
+            try:
+                with figure_scope():
+                    raise RuntimeError('constructed drawing failure')
+            except RuntimeError:
+                pass
+            if plt.get_fignums() != before:
+                raise AssertionError('figure leaked after drawing failure')
+        case('figure_cleanup_after_draw_failure', figure_cleanup)
+        constant = X3.copy()
+        constant[:, 2] = 1.
+        case('constant_slice_features', lambda: plot_slices(axes, binary, constant), ValueError,
+             'choose slice features with a nonzero range')
+
+        # 故意省略变换，与正常路径使用同一模型和同一验证集。
         correct = lr.predict(scaler.transform(X[val]))
         wrong = lr.predict(X[val])
         faults = {'category': 'deliberately_injected_fault_not_historical_debugging',
@@ -111,9 +165,6 @@ def main():
         (args.out/'fault_injection.json').write_text(json.dumps(faults, indent=2), encoding='utf-8')
     finally:
         plt.close(fig); plt.close(fig2)
-    with (args.out/'checks.jsonl').open('w', encoding='utf-8') as f:
-        for row in rows:
-            f.write(json.dumps(row, ensure_ascii=False)+'\n')
     print(f'SUMMARY {sum(r["passed"] for r in rows)}/{len(rows)} passed')
     raise SystemExit(0 if all(r['passed'] for r in rows) else 1)
 

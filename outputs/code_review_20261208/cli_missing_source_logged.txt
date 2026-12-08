@@ -1,0 +1,26 @@
+2026-12-08 20:08:15,451 ERROR RUN_FAILED: see traceback for root cause
+Traceback (most recent call last):
+  File "C:\Users\liaoj\Documents\Codex\2026-12-07\pdf-86-95\work\cli_robustness\main.py", line 173, in main
+    'source_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                             ~~~~~~~~~~~~^^
+  File "D:\Anaconda\Lib\pathlib\__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Anaconda\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\liaoj\\Documents\\Codex\\2026-12-07\\pdf-86-95\\work\\cli_robustness\\check.py'
+Traceback (most recent call last):
+  File "C:\Users\liaoj\Documents\Codex\2026-12-07\pdf-86-95\work\cli_robustness\main.py", line 196, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\liaoj\Documents\Codex\2026-12-07\pdf-86-95\work\cli_robustness\main.py", line 173, in main
+    'source_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                                             ~~~~~~~~~~~~^^
+  File "D:\Anaconda\Lib\pathlib\__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Anaconda\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\liaoj\\Documents\\Codex\\2026-12-07\\pdf-86-95\\work\\cli_robustness\\check.py'
