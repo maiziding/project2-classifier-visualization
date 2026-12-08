@@ -1,96 +1,71 @@
-# Project 2：分类器可视化与证据记录
+# Iris 分类器可视化
 
-这是课程 starter 的完成版，使用课程给定的模型、特征和数据划分。Iris 通过 scikit-learn 自带的 `load_iris()` 加载，不需要联网下载。Task 4 选择概率切片，不使用 saved-state 动画；原始 `data/` 与讲义保留供查阅。
+这个项目使用 Iris 数据集，对比逻辑回归和随机森林的分类结果，并用二维区域图、概率图和三维视图展示模型的判断。除了画图，我也保留了误分类样本和异常输入测试，方便回头检查结果。
 
-## 环境与运行
+二维分类使用花瓣长度、花瓣宽度两个特征；三维视图增加萼片宽度，用来观察 versicolor 和 virginica 的分界。所有特征的单位都是厘米。
 
-建议使用独立虚拟环境。先进入本文件所在目录。
+## 运行
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe main.py --completed
-.venv\Scripts\python.exe check.py
-```
-
-如需严格对齐这次的依赖版本，改用 `requirements-lock.txt`。该文件记录实测依赖版本，并非已经在所有 Python 版本上验证的通用锁文件；跨版本复现时须记录自己的版本和结果，不要照抄旧日志。项目实测 Python：3.14.6。
-
-也可在已有环境直接运行：
+进入项目目录后执行：
 
 ```powershell
-python main.py --completed
-python check.py
+python -m pip install -r requirements.txt
+python main.py --completed --out outputs/new_run
+python check.py --out outputs/new_run
 ```
 
-从其他工作目录启动也可，默认结果目录始终位于项目内。自定义目录使用 `--out`；两个程序要传同一个目录。每次运行会覆盖该目录的同名结果，需要保留历史时指定新的目录：
+Iris 数据由 scikit-learn 自带，无需另外下载。图片和日志会保存在 `outputs/new_run`。再次运行时可以换一个目录名，保留前一次的结果。
 
-```powershell
-python main.py --completed --out outputs/run_02
-python check.py --out outputs/run_02
-```
+我这次使用的环境是 Windows、Python 3.14.6、NumPy 2.4.6、Matplotlib 3.11.0、scikit-learn 1.9.0。具体依赖版本记录在 `requirements-lock.txt`，需要对齐本次环境时可以使用它安装。
 
-正常退出码都是 0。main 未完成或发生异常时非零退出，详细 traceback 写入 `run.log`；check 中“预期异常被正确捕获”属于 PASS，不代表程序运行失败。不要只看退出码，还需检查图片的轴、颜色、样本及图注。
+## 文件说明
 
-## 结构与职责
-
-| 文件 | 作用 |
+| 文件 | 内容 |
 |---|---|
-| main.py | 保留课程拟合流程、固定划分、评估、记录误分类、保存图和追溯信息 |
-| tasks.py | 完成四个必需绘图函数；增加数值平面求解与 Task 4 概率切片 |
-| check.py | 14 项有效输入、异常输入和数值回归检查；主动注入漏标准化错误 |
-| requirements.txt | 课程依赖范围 |
-| requirements-lock.txt | 这次实测版本（含主要间接依赖） |
-| outputs/run.log | 含时间、级别、误分类明细和生成文件的原始运行日志 |
-| outputs/metrics.json | 划分索引、模型参数、混淆矩阵、指标和平面残差 |
-| outputs/misclassifications.csv | 全部验证集误分类，含原始样本编号、真值、预测和三列概率 |
-| outputs/checks.jsonl | 每项测试的预期、实际、异常消息、完整 traceback 和处理办法 |
-| outputs/fault_injection.json | 漏标准化错误的受控对照，明确不冒充历史调试失败 |
-| outputs/manifest.json | 运行状态、版本、参数、源代码及提供数据的 SHA-256 |
-| outputs/console_main.txt / console_check.txt | 本次实际执行的控制台输出和退出码 |
-| task-sources/（仅本地材料包） | 原始任务 PDF，公开库不重复分发 |
-| data/ | 原始可选学习状态与历史，本方案不依赖它们完成 Task 4 |
+| `main.py` | 加载数据、拟合模型、计算指标、保存图片与运行记录 |
+| `tasks.py` | 二维分类区域、概率图、三维边界和概率切片的绘制 |
+| `check.py` | 输入异常检查、网格坐标核对、平面数值验证和故障对照 |
+| `requirements.txt` | 运行依赖 |
+| `requirements-lock.txt` | 本次环境的依赖版本 |
+| `outputs/` | 图片、指标、误分类明细和测试记录 |
+| `data/` | 保存的模型状态与历史数据，当前运行流程不使用这些文件 |
 
-## Task 和图像对应
+## 图像内容
 
-- Task 1：`logistic_regions.png`、`forest_regions.png`、两张对应的 `*_probabilities.png`。
-- Task 2：`boundary_3d.png`，灰色平面是 P(virginica)=0.5。
-- Task 3：`probability_3d.png`，1815 个合成探针与描边真实样本。
-- Task 4：`extension_slices.png`，固定萼片宽度的三个条件概率切片，白线为 0.5 等值线。
+- 分类区域：对比两个模型的预测边界，标出验证样本和误分类位置。
+- 三类概率图：分别展示每种花的预测概率，色标统一为 0–1。
+- 三维边界：绘制二分类逻辑回归中 `P(virginica) = 0.5` 的平面。
+- 三维概率：用 1,815 个合成探针观察概率在空间中的变化。
+- 概率切片：固定三个不同的萼片宽度，查看相同花瓣尺寸下的预测变化。
 
-二维区域图展示全部 150 个样本用于定位；黑圈标记验证集，红叉标记验证集错误，指标仅在留出的 45 个样本上计算。三维模型使用全部 100 个非 setosa 样本拟合，只报告几何，不报告独立测试成绩。
+主程序共生成七张图片。下面是其中的概率切片，白线表示概率为 0.5 的位置。
 
-## 本次实测
+![固定萼片宽度后的 virginica 概率切片](outputs/my_run_01/extension_slices.png)
 
-| 模型 | 正确数 | Accuracy | Macro-F1 | Log loss |
+## 结果
+
+2026-12-08 运行结果如下。二维模型使用同一组 105 个训练样本和 45 个验证样本，分层划分的随机种子为 42。标准化参数只在训练集上拟合。
+
+| 模型 | 验证集正确数 | Accuracy | Macro-F1 | Log loss |
 |---|---:|---:|---:|---:|
-| LogisticRegression | 41/45 | 0.911111 | 0.910714 | 0.225573 |
-| RandomForestClassifier | 43/45 | 0.955556 | 0.955556 | 0.101562 |
+| 逻辑回归 | 41/45 | 0.911111 | 0.910714 | 0.225573 |
+| 随机森林 | 43/45 | 0.955556 | 0.955556 | 0.101562 |
 
-混淆矩阵行是真值、列是预测；两者顺序均为 setosa、versicolor、virginica。
+随机森林在这次划分中多判断正确两个样本，但两个模型仍然共同错判了编号 77 和 106 的样本。其中，随机森林对 106 号样本的错误预测概率达到 0.821，说明预测概率高也可能出错。这些样本保留在 `misclassifications.csv` 中。
 
-logistic
-```text
-[15, 0, 0]
-[0, 14, 1]
-[0, 3, 12]
-```
+三维模型使用全部 100 个非 setosa 样本拟合，其图像用于解释模型几何，不作为独立验证成绩。合成探针只是用来查询模型的坐标，不是新增的真实样本。
 
-forest
-```text
-[15, 0, 0]
-[0, 14, 1]
-[0, 1, 14]
-```
+## 日志与检查
 
-## 仓库与提交
+本次完整运行记录保存在 [`outputs/my_run_01`](outputs/my_run_01)：
 
-仓库完整 URL：https://github.com/maiziding/project2-classifier-visualization 。仓库为公开状态。
+- `run.log`：运行过程、指标和误分类记录。
+- `metrics.json`：数据划分、模型参数、混淆矩阵及数值结果。
+- `misclassifications.csv`：错误样本的编号、特征、真实类别、预测类别和概率。
+- `checks.jsonl`：各项检查的预期、实际结果和异常信息。
+- `fault_injection.json`：故意省略标准化后的对照结果。
+- `manifest.json`：环境版本、运行参数与源文件校验值。
 
-必须保留真实提交记录；不要补造日期或把受控故障注入写成亲身历史失败。正式报告的个人贡献应根据你真实阅读、修改和复核的情况填写；工具生成的初稿和代码不能自动算作本人独立完成。
+本次检查结果为 `14/14 passed`。日志中的 `WARNING MISCLASSIFIED` 表示模型预测错误；异常输入测试出现预期的 `ValueError` 或 `IndexError` 时，也会记为通过。
 
-请从一开始就用 Git 记录后续真实修改。可以按“补齐绘图”“增加日志与验证”“完善报告”分阶段提交，但只为真实发生的修改提交，不要为了看起来丰富人为拆空提交。
-
-
-## 提交与证据说明
-
-本项目代码、七张任务图与验证日志一起保存。报告中的代码版本应引用GitHub实际提交SHA。附带日志来自本次实测；个人复跑请使用新的输出目录保留记录。
+具体案例、处理办法和验证结果见 [测试记录](TESTING.md)。

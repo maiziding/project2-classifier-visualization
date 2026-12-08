@@ -1,0 +1,9 @@
+{
+  "category": "deliberately_injected_fault_not_historical_debugging",
+  "fault": "omit scaler.transform at validation inference",
+  "wrong_correct": 15,
+  "fixed_correct": 41,
+  "changed_predictions": 32,
+  "mechanism": "model learned standardized units; raw centimeters shift scores and boundaries",
+  "repair": "reuse the training-only scaler for validation and all synthetic probes"
+}
